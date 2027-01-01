@@ -21,7 +21,11 @@ actor PythonCatalog {
         defer { free(ptr) }
         return try JSONDecoder().decode(Response.self,from:Data(String(cString:ptr).utf8))
     }
-    func lookup(_ query:String) throws -> Response {
+    private var cached = [String:(Date,Response)]()
+    private var revision:UUID?
+    func lookup(_ query:String, revision:UUID) throws -> Response {
+        if self.revision != revision { cached.removeAll(); self.revision = revision }
+        if let (stamp,value) = cached[query], Date().timeIntervalSince(stamp) < 180 { return value }
         let folder = URL.documentsDirectory
         let urls = try FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:[.fileSizeKey],options:.skipsHiddenFiles)
         var lists = [String]()
@@ -33,7 +37,11 @@ actor PythonCatalog {
             let list = try String(contentsOf:url,encoding:.utf8)
             if !list.contains("#EXT-X-") { lists.append(list) }
         }
-        return try search(query,lists:lists)
+        let value = try search(query,lists:lists)
+        try Task.checkCancellation()
+        if cached.count >= 12 { cached.removeAll() }
+        if bytes < 1024*1024 && !query.contains("://") { cached[query] = (Date(),value) }
+        return value
     }
 }
 
@@ -43,6 +51,7 @@ struct PlaylistSearch:View {
     @ObservedObject var transfers:Transfers
     @Binding var importing:Bool
     @State private var response:PythonCatalog.Response?
+    @State private var choices = [SongChoices]()
     @State private var error = ""
     @ViewBuilder func actions(_ audio:AudioSource) -> some View {
         if deck.songs.contains(audio.filename) {
@@ -65,7 +74,6 @@ struct PlaylistSearch:View {
             Button("导入 M3U / M3U8 歌单") { importing = true }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
             else if let response {
-                Text("CPython \(response.python) · musicdl \(response.version) 歌曲信息与来源识别").font(.caption).foregroundStyle(.secondary)
                 if !response.source.isEmpty, let url = URL(string:query) {
                     Link("在\(response.source)打开分享页",destination:url)
                 }
@@ -75,17 +83,8 @@ struct PlaylistSearch:View {
                 } else if response.results.isEmpty {
                     Text("暂无匹配。支持 UTF-8 歌单内已授权的 HTTPS 音频直链。平台曲库请在官网搜索。").font(.footnote)
                 }
-                ForEach(response.results,id:\.self) { row in
-                    if row.count == 3, let url = URL(string:row[2]), url.scheme == "https" {
-                        VStack(alignment:.leading) {
-                            Text(row[0]).lineLimit(2)
-                            if !row[1].isEmpty {
-                                Link("前往\(row[1])",destination:url)
-                            } else if let audio = AudioSource(row[2]) {
-                                actions(audio)
-                            } else { Text("此链接不是支持的音频直链").font(.caption) }
-                        }
-                    }
+                ForEach(choices) { song in
+                    SongChoiceRow(song:song,deck:deck,transfers:transfers)
                 }
             } else { ProgressView("正在读取歌单") }
         }.task(id:query + deck.playlistRevision.uuidString) {
@@ -93,9 +92,55 @@ struct PlaylistSearch:View {
             error = ""
             do {
                 try await Task.sleep(nanoseconds:200_000_000)
-                let value = try await PythonCatalog.shared.lookup(query)
-                if !Task.isCancelled { response = value }
+                let value = try await PythonCatalog.shared.lookup(query,revision:deck.playlistRevision)
+                if !Task.isCancelled { choices = SongChoices.group(value.results); response = value }
             } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
         }
+    }
+}
+
+struct SongChoiceRow:View {
+    let song:SongChoices
+    @ObservedObject var deck:Deck
+    @ObservedObject var transfers:Transfers
+    @State private var selected:AudioSource?
+    var body:some View {
+        VStack(alignment:.leading,spacing:10) {
+            Label(song.title,systemImage:"music.note").font(.headline).lineLimit(2)
+            ForEach(song.pages.keys.sorted(by:{ $0.absoluteString < $1.absoluteString }),id:\.self) { url in
+                Link(song.pages[url] ?? "官网",destination:url)
+            }
+            if let audio = selected.flatMap({ song.files.contains($0) ? $0 : nil }) ?? song.files.first {
+                Menu {
+                    ForEach(song.files,id:\.self) { file in
+                        Button {
+                            selected = file
+                        } label: {
+                            Label(file.variantLabel,systemImage:file == audio ? "checkmark" : "music.note")
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Text(audio.variantLabel).lineLimit(2)
+                        if song.files.count > 1 { Image(systemName:"chevron.up.chevron.down") }
+                    }.font(.subheadline)
+                }.disabled(song.files.count == 1)
+                HStack {
+                    Button { deck.listen(audio) } label: { Label("在线播放",systemImage:"play.fill") }
+                    Spacer()
+                    if deck.songs.contains(audio.filename) {
+                        Button("播放本地文件") { deck.select(audio.filename,[audio.filename]) }
+                    } else if let job = transfers.jobs.last(where:{ $0.source == audio }), !job.finished {
+                        Text(job.status).font(.caption)
+                    } else {
+                        Button { transfers.enqueue(audio.url.absoluteString,deck:deck) } label: {
+                            Label("下载",systemImage:"arrow.down.circle.fill")
+                        }
+                    }
+                }.buttonStyle(.bordered)
+            } else if song.pages.isEmpty {
+                Text("歌单中没有可播放的音频直链").font(.caption)
+            }
+        }.buttonStyle(.borderless).padding(.vertical,5)
     }
 }

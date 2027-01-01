@@ -30,7 +30,12 @@ struct Root: View {
     @State var deleting:String?
     @State var page = 0
     @State var drag:Double?
-    let platforms = ["网易云音乐":"https://music.163.com/#/search/m/?s=", "QQ 音乐":"https://y.qq.com/n/ryqq/search?w=", "酷狗音乐":"https://www.kugou.com/yy/html/search.html#searchType=song&searchKeyWord=", "酷我音乐":"https://www.kuwo.cn/search/list?key=", "咪咕音乐":"https://music.migu.cn/v3/search?keyword="]
+    @State private var session:SearchSession?
+    func openSites(_ sites:[MusicSite]) {
+        guard MusicSite.qq.search(query) != nil else { return }
+        remember()
+        session = SearchSession(term:query,sites:sites)
+    }
     var body: some View {
         TabView {
             NavigationStack {
@@ -48,25 +53,33 @@ struct Root: View {
             }.tabItem { Label("首页",systemImage:"house") }
             NavigationStack {
                 List {
-                    PlaylistSearch(query:query,deck:d,transfers:transfers,importing:$importing)
-                    if query.isEmpty {
+                    if MusicSite.qq.search(query) != nil {
+                        Section {
+                            Button { openSites(MusicSite.allCases) } label: {
+                                Label("同时搜索五站",systemImage:"magnifyingglass")
+                                    .font(.headline).frame(maxWidth:.infinity).padding(.vertical,5)
+                            }.buttonStyle(.borderedProminent)
+                            Menu {
+                                ForEach(MusicSite.allCases) { site in
+                                    Button(site.rawValue) { openSites([site]) }
+                                }
+                            } label: { Label("只搜一个平台",systemImage:"line.3.horizontal.decrease.circle") }
+                        } footer: {
+                            Text("点击后将关键词发送给所选官网，按标签查看各站页面。试听和下载权限由平台决定。")
+                        }
+                        Section("本地歌曲") { rows(d.songs.filter { $0.localizedCaseInsensitiveContains(query) }) }
+                    }
+                    if query.isEmpty && !d.db.history.isEmpty {
                         Section("历史") {
                             ForEach(d.db.history,id:\.self) { q in Button(q) { query = q } }
                             Button("清空历史") { d.db.history = []; d.save() }
                         }
-                    } else if !query.lowercased().hasPrefix("https://") {
-                        Section("本地歌曲") { rows(d.songs.filter { $0.localizedCaseInsensitiveContains(query) }) }
-                        Section("五平台官网搜索 · 不支持应用内解析") {
-                            ForEach(platforms.keys.sorted(),id:\.self) { key in
-                                if let encoded = query.addingPercentEncoding(withAllowedCharacters:.alphanumerics),
-                                   let url = URL(string:(platforms[key] ?? "") + encoded) {
-                                    Link(destination:url) { Label(key,systemImage:"arrow.up.right") }
-                                        .simultaneousGesture(TapGesture().onEnded { remember() })
-                                }
-                            }
-                        }
                     }
-                }.navigationTitle("搜索").searchable(text:$query).onSubmit(of:.search) { remember() }
+                    PlaylistSearch(query:query,deck:d,transfers:transfers,importing:$importing)
+                }.navigationTitle("搜索")
+                    .searchable(text:$query,placement:.navigationBarDrawer(displayMode:.always),prompt:"歌名、歌手或授权音频链接")
+                    .onSubmit(of:.search) { remember() }
+                    .sheet(item:$session) { SiteResults(session:$0) }
             }.tabItem { Label("搜索",systemImage:"magnifyingglass") }
             NavigationStack {
                 List {
@@ -93,7 +106,7 @@ struct Root: View {
                         Text("浅色").tag(1)
                         Text("深色").tag(2)
                     }
-                    Section("内置组件 · 构建 61") {
+                    Section("内置组件 · 构建 62") {
                         Text("CPython 3.13 · musicdl 2.14.2（SongInfo、hosts）")
                         Link("© CharlesPikachu · PolyForm Noncommercial",destination:URL(string:"https://polyformproject.org/licenses/noncommercial/1.0.0/")!)
                     }

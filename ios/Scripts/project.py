@@ -17,7 +17,7 @@ groups=[]
 products=[]
 targets=[]
 for n,(name,folder,sources,ext,kind) in enumerate([
- ('MusicDLStudio','MusicDLStudio',['App.swift','Studio.swift','Shared.swift','Transfers.swift','PythonCatalog.swift','Core.c'],'app','application'),
+ ('MusicDLStudio','MusicDLStudio',['App.swift','Studio.swift','Shared.swift','Transfers.swift','PythonCatalog.swift','Core.c','SiteSearch.swift'],'app','application'),
  ('StudioTests','Tests',['LyricsTests.swift'],'xctest','bundle.unit-test'),
  ('StudioUI','UITests',['Launch.swift'],'xctest','bundle.ui-testing')]):
     i=100+n*100
@@ -27,7 +27,7 @@ for n,(name,folder,sources,ext,kind) in enumerate([
     phase=obj(i+2,'PBXSourcesBuildPhase',files=files,buildActionMask='2147483647',runOnlyForDeploymentPostprocessing='0')
     product=obj(i+3,'PBXFileReference',path=name+'.'+ext,sourceTree='BUILT_PRODUCTS_DIR',explicitFileType='wrapper.cfbundle' if n else 'wrapper.application')
     products.append(product)
-    settings=dict(PRODUCT_NAME=name,PRODUCT_BUNDLE_IDENTIFIER='com.arslanpioneer.'+name,GENERATE_INFOPLIST_FILE='YES',MARKETING_VERSION='0.6.0',CURRENT_PROJECT_VERSION='61',CODE_SIGN_STYLE='Automatic')
+    settings=dict(PRODUCT_NAME=name,PRODUCT_BUNDLE_IDENTIFIER='com.arslanpioneer.'+name,GENERATE_INFOPLIST_FILE='YES',MARKETING_VERSION='0.6.0',CURRENT_PROJECT_VERSION='62',CODE_SIGN_STYLE='Automatic')
     deps=[]
     if n:
         proxy=obj(i+4,'PBXContainerItemProxy',containerPortal=uid(1),proxyType='1',remoteGlobalIDString=uid(100),remoteInfo='MusicDLStudio')
