@@ -25,6 +25,12 @@ ditto --norsrc "$source_app" "$stage/Payload/$app"
   test "$(lipo -archs "$executable")" = arm64
   test ! -e "$bundle/embedded.mobileprovision"
   test ! -e "$bundle/_CodeSignature"
+  test -x "$bundle/Frameworks/Python.framework/Python"
+  test ! -d "$bundle/python/lib/python3.13/test"
+  packages="$bundle/python/lib/python3.13/site-packages"
+  for module in studio_core.py musicdl/modules/utils/{hosts,data}.py pathvalidate/__init__.py; do
+    test -s "$packages/$module"
+  done
   cmp "$executable" "Payload/$app/$(basename "$executable")"
   echo "Verified $ipa: iPhoneOS arm64, executable intact"
   mv "$ipa" "$output/"

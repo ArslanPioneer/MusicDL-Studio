@@ -1,10 +1,13 @@
 # MusicDL Studio iOS 0.6.0 开发版
 
-本次从空工作区独立建立 iOS 17+ 工程。未合并原应用或 Python 运行时。Xcode 26.3 已通过模拟器测试与 arm64 无签名归档，尚未正式发布。默认 Bundle ID 为 com.arslanpioneer.MusicDLStudio，构建号 60，签名前确认可用性。运行 python3 ios/Scripts/project.py 可重建工程，会覆盖项目配置。
+本次从空工作区独立建立 iOS 17+ 工程。内置 BeeWare CPython 3.13 运行时、pathvalidate 3.3.1 和 musicdl 2.14.2 的歌曲数据及域名模块。尚未集成上游五平台网络客户端。Xcode 26.3 已通过模拟器测试与 arm64 无签名归档，尚未正式发布。默认 Bundle ID 为 com.arslanpioneer.MusicDLStudio，构建号 61，签名前确认可用性。运行 python3 ios/Scripts/project.py 可重建工程，会覆盖项目配置。
 
 ## 使用
 
-用 Xcode 16 或更新版本打开 ios/MusicDLStudio.xcodeproj，选择 MusicDLStudio 和 iPhone 模拟器，使用 Product → Test，再 Run。真机调试在 Signing & Capabilities 选择自己的 Team、唯一标识和自动签名，连接设备并开启开发者模式。无签名设备包不能直接安装。
+在「搜索」中粘贴自己有权播放和下载的 HTTPS 音频直链，或导入 UTF-8 M3U 歌单（每行一条直链，可在前一行用 #EXTINF 标记歌曲名）。可按歌名筛选、在线播放和下载，在下载页查看进度。仅支持路径以常见音频扩展名结尾的链接。不支持 HLS 分片或网页提取。歌单存放在 Documents，请勿导入含长期凭据的链接。五平台域名由上游 hosts 识别，平台页面仅跳转官网。
+
+
+在 macOS 仓库根目录先运行 `bash ios/Scripts/python.sh`，下载和验证本地依赖。用 Xcode 16 或更新版本打开 ios/MusicDLStudio.xcodeproj，选择 MusicDLStudio 和 iPhone 模拟器，使用 Product → Test，再 Run。真机调试在 Signing & Capabilities 选择自己的 Team、唯一标识和自动签名，连接设备并开启开发者模式。无签名设备包不能直接安装。
 
 首页导入本人有权使用的音频及同名 UTF-8 .lrc，重名文件跳过。也可通过文件 App 放进应用 Documents。歌曲菜单提供分享导出、歌单操作和删除。文件名作为歌曲标识，删除音频不会删除歌词。歌词在选曲时加载。外部搜索链接取决于网站当前路由，未验证可用性。
 
