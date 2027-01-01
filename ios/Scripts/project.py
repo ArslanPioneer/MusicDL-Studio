@@ -12,7 +12,7 @@ def configs(i,settings):
         opts=dict(settings)
         if not j: opts.update(ENABLE_TESTABILITY='YES',SWIFT_OPTIMIZATION_LEVEL='-Onone')
         ids.append(obj(i+j,'XCBuildConfiguration',name=name,buildSettings=opts))
-    return obj(i+2,'XCConfigurationList',buildConfigurations=ids,defaultConfigurationName='Release',defaultConfigurationIsVisible=0)
+    return obj(i+2,'XCConfigurationList',buildConfigurations=ids,defaultConfigurationName='Release',defaultConfigurationIsVisible='0')
 groups=[]
 products=[]
 targets=[]
@@ -24,13 +24,13 @@ for n,(name,folder,sources,ext,kind) in enumerate([
     refs=[obj(i+10+j,'PBXFileReference',path=f,sourceTree='<group>',lastKnownFileType='sourcecode.swift') for j,f in enumerate(sources)]
     groups.append(obj(i+1,'PBXGroup',path=folder,children=refs,sourceTree='<group>'))
     files=[obj(i+20+j,'PBXBuildFile',fileRef=f) for j,f in enumerate(refs)]
-    phase=obj(i+2,'PBXSourcesBuildPhase',files=files,buildActionMask=2147483647,runOnlyForDeploymentPostprocessing=0)
+    phase=obj(i+2,'PBXSourcesBuildPhase',files=files,buildActionMask='2147483647',runOnlyForDeploymentPostprocessing='0')
     product=obj(i+3,'PBXFileReference',path=name+'.'+ext,sourceTree='BUILT_PRODUCTS_DIR',explicitFileType='wrapper.cfbundle' if n else 'wrapper.application')
     products.append(product)
     settings=dict(PRODUCT_NAME=name,PRODUCT_BUNDLE_IDENTIFIER='com.arslanpioneer.'+name,GENERATE_INFOPLIST_FILE='YES',MARKETING_VERSION='0.6.0',CURRENT_PROJECT_VERSION='60',CODE_SIGN_STYLE='Automatic')
     deps=[]
     if n:
-        proxy=obj(i+4,'PBXContainerItemProxy',containerPortal=uid(1),proxyType=1,remoteGlobalIDString=uid(100),remoteInfo='MusicDLStudio')
+        proxy=obj(i+4,'PBXContainerItemProxy',containerPortal=uid(1),proxyType='1',remoteGlobalIDString=uid(100),remoteInfo='MusicDLStudio')
         deps=[obj(i+5,'PBXTargetDependency',target=uid(100),targetProxy=proxy)]
         if n==1: settings.update(TEST_HOST='$(BUILT_PRODUCTS_DIR)/MusicDLStudio.app/MusicDLStudio',BUNDLE_LOADER='$(TEST_HOST)')
         else: settings.update(TEST_TARGET_NAME='MusicDLStudio')
@@ -40,7 +40,7 @@ prod=obj(3,'PBXGroup',children=products,name='Products',sourceTree='<group>')
 main=obj(2,'PBXGroup',children=groups+[prod],sourceTree='<group>')
 obj(1,'PBXProject',mainGroup=main,productRefGroup=prod,targets=targets,compatibilityVersion='Xcode 14.0',developmentRegion='en',knownRegions=['en','Base'],projectDirPath='',projectRoot='',buildConfigurationList=configs(10,dict(SWIFT_VERSION='5.0',SDKROOT='iphoneos',IPHONEOS_DEPLOYMENT_TARGET='17.0',TARGETED_DEVICE_FAMILY='1,2',CLANG_ENABLE_MODULES='YES')))
 path=Path('MusicDLStudio.xcodeproj')
-(path/'project.pbxproj').write_bytes(plistlib.dumps(dict(archiveVersion=1,objectVersion=56,classes={},objects=objects,rootObject=uid(1))))
+(path/'project.pbxproj').write_bytes(plistlib.dumps(dict(archiveVersion='1',objectVersion='56',classes={},objects=objects,rootObject=uid(1))))
 Path('Resources/Info.plist').write_bytes(plistlib.dumps(dict(CFBundleDisplayName='MusicDL Studio',UIBackgroundModes=['audio'],UIFileSharingEnabled=True,LSSupportsOpeningDocumentsInPlace=True,UISupportedInterfaceOrientations=['UIInterfaceOrientation'+x for x in ['Portrait','PortraitUpsideDown','LandscapeLeft','LandscapeRight']])))
 def ref(i):
     t=objects[targets[i]]

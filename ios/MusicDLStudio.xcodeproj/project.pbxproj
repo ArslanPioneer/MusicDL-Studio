@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>archiveVersion</key>
-	<integer>1</integer>
+	<string>1</string>
 	<key>classes</key>
 	<dict/>
 	<key>objectVersion</key>
-	<integer>56</integer>
+	<string>56</string>
 	<key>objects</key>
 	<dict>
 		<key>000000000000000000000001</key>
@@ -121,7 +121,7 @@
 				<string>00000000000000000000000B</string>
 			</array>
 			<key>defaultConfigurationIsVisible</key>
-			<integer>0</integer>
+			<string>0</string>
 			<key>defaultConfigurationName</key>
 			<string>Release</string>
 			<key>isa</key>
@@ -169,7 +169,7 @@
 		<key>000000000000000000000066</key>
 		<dict>
 			<key>buildActionMask</key>
-			<integer>2147483647</integer>
+			<string>2147483647</string>
 			<key>files</key>
 			<array>
 				<string>000000000000000000000078</string>
@@ -180,7 +180,7 @@
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>
 			<key>runOnlyForDeploymentPostprocessing</key>
-			<integer>0</integer>
+			<string>0</string>
 		</dict>
 		<key>000000000000000000000067</key>
 		<dict>
@@ -333,7 +333,7 @@
 				<string>000000000000000000000083</string>
 			</array>
 			<key>defaultConfigurationIsVisible</key>
-			<integer>0</integer>
+			<string>0</string>
 			<key>defaultConfigurationName</key>
 			<string>Release</string>
 			<key>isa</key>
@@ -380,7 +380,7 @@
 		<key>0000000000000000000000CA</key>
 		<dict>
 			<key>buildActionMask</key>
-			<integer>2147483647</integer>
+			<string>2147483647</string>
 			<key>files</key>
 			<array>
 				<string>0000000000000000000000DC</string>
@@ -388,7 +388,7 @@
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>
 			<key>runOnlyForDeploymentPostprocessing</key>
-			<integer>0</integer>
+			<string>0</string>
 		</dict>
 		<key>0000000000000000000000CB</key>
 		<dict>
@@ -408,7 +408,7 @@
 			<key>isa</key>
 			<string>PBXContainerItemProxy</string>
 			<key>proxyType</key>
-			<integer>1</integer>
+			<string>1</string>
 			<key>remoteGlobalIDString</key>
 			<string>000000000000000000000064</string>
 			<key>remoteInfo</key>
@@ -505,7 +505,7 @@
 				<string>0000000000000000000000E7</string>
 			</array>
 			<key>defaultConfigurationIsVisible</key>
-			<integer>0</integer>
+			<string>0</string>
 			<key>defaultConfigurationName</key>
 			<string>Release</string>
 			<key>isa</key>
@@ -552,7 +552,7 @@
 		<key>00000000000000000000012E</key>
 		<dict>
 			<key>buildActionMask</key>
-			<integer>2147483647</integer>
+			<string>2147483647</string>
 			<key>files</key>
 			<array>
 				<string>000000000000000000000140</string>
@@ -560,7 +560,7 @@
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>
 			<key>runOnlyForDeploymentPostprocessing</key>
-			<integer>0</integer>
+			<string>0</string>
 		</dict>
 		<key>00000000000000000000012F</key>
 		<dict>
@@ -580,7 +580,7 @@
 			<key>isa</key>
 			<string>PBXContainerItemProxy</string>
 			<key>proxyType</key>
-			<integer>1</integer>
+			<string>1</string>
 			<key>remoteGlobalIDString</key>
 			<string>000000000000000000000064</string>
 			<key>remoteInfo</key>
@@ -673,7 +673,7 @@
 				<string>00000000000000000000014B</string>
 			</array>
 			<key>defaultConfigurationIsVisible</key>
-			<integer>0</integer>
+			<string>0</string>
 			<key>defaultConfigurationName</key>
 			<string>Release</string>
 			<key>isa</key>

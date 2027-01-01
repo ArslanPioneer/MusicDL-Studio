@@ -41,7 +41,7 @@ struct Root: View {
                             Label("从文件导入音乐与歌词", systemImage:"plus")
                         }.padding(24).frame(maxWidth:.infinity,alignment:.leading)
                         .foregroundStyle(.white).background(LinearGradient(colors:[Color(red:0.04,green:0.59,blue:0.37),.black],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:24))
-                    }.listRowInsets(EdgeInsets())
+                    }.accessibilityIdentifier("importMusic").listRowInsets(EdgeInsets())
                     Section("最近播放") { rows(d.db.recent) }
                 }.navigationTitle("首页")
             }.tabItem { Label("首页",systemImage:"house") }
