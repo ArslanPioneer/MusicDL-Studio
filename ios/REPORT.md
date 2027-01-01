@@ -47,3 +47,11 @@ Debian x86_64 Swift 6.0.3 编译运行 Shared.swift 和 Scripts/main.swift，12 
 XCTApplicationLaunchMetric 的 5 次模拟器 Debug 启动耗时为 3.265、2.733、2.837、3.230、2.290 秒，平均 2.871 秒，中位数 2.837 秒。全部超过 2 秒目标。模拟器受宿主负载影响，不能据此判断真机冷启动是否达标。
 
 [下载构建附件](https://github.com/ArslanPioneer/MusicDL-Studio/actions/runs/53146230854/artifacts/18404278268)（需登录，受 GitHub 保留期限限制）。Actions 记录显示模拟器测试及 arm64 无签名归档成功，附件 8,538,449 字节，服务端 SHA-256 为 d2c5037cd48cdedd126e5536b25db0d43d0af93fb761ebce33493c8a2c216997。云环境下载重定向返回 403，未做本地解压验证。无签名包不能直接安装到 iPhone。
+
+## 构建 61 内嵌运行时实测
+
+[Actions 53159054995](https://github.com/ArslanPioneer/MusicDL-Studio/actions/runs/53159054995) 的 e706f64 在 iOS 18.5、iPhone 16 Pro 模拟器上通过 4 项测试。Swift → C → CPython 3.13.18 导入 musicdl 2.14.2，使用上游 SongInfo 和 hosts 完成中文歌单筛选及五平台域名识别的测试，共 0.927 秒（含初始化）。此测试没有发出平台 API 请求。设备归档和 IPA 校验成功。IPA SHA-256 为 0cf8142ecda3863eb1fa4e2ff145f3213eaf4990a887cd4b51bcefaac876ff4b。
+
+XCTApplicationLaunchMetric 五次结果为 3.881、2.390、2.429、2.353、2.039 秒，平均 2.618 秒，未达 2 秒目标。未在真机验证签名、启动、流播放或下载。新包不包含平台客户端、DRM 设备文件或 Python 测试证书。五个平台的官网链接不提供应用内曲库检索。
+
+[Intel 模拟器复测 53159506866](https://github.com/ArslanPioneer/MusicDL-Studio/actions/runs/53159506866) 也通过 Python 调用及 XCTest。两次提交的区别仅为 runner 选择。
