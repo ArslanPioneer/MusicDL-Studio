@@ -6,6 +6,12 @@ final class Launch:XCTestCase {
         XCTAssertTrue(app.buttons["importMusic"].waitForExistence(timeout:10))
     }
     func testLaunchTime() {
-        measure(metrics:[XCTApplicationLaunchMetric()]) { XCUIApplication().launch() }
+        let app = XCUIApplication()
+        measure(metrics:[XCTApplicationLaunchMetric()]) {
+            app.launch()
+            XCTAssertTrue(app.wait(for:.runningForeground, timeout:15))
+            app.terminate()
+            XCTAssertTrue(app.wait(for:.notRunning, timeout:15))
+        }
     }
 }

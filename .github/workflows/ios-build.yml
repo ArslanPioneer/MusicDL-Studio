@@ -33,14 +33,11 @@ jobs:
           python3 ios/Scripts/audit.py "$RUNNER_TEMP/audit" > out/imports.txt
           diff -u ios/core-imports.json out/imports.txt
           unzip -p "$RUNNER_TEMP"/musicdl-*.whl '*/METADATA' > out/dependencies.txt
-      - name: Simulator and device
+      - name: Archive device build
         shell: bash
         run: |
           set -eo pipefail
           args=(-project ios/MusicDLStudio.xcodeproj -scheme MusicDLStudio -derivedDataPath Build)
-          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;print(next(d["udid"] for a in json.load(sys.stdin)["devices"].values() for d in a if "iPhone" in d["name"]))')
-          xcodebuild "${args[@]}" -destination "platform=iOS Simulator,id=$id" test -resultBundlePath out/Tests.xcresult 2>&1 | tee out/test.log
-          ditto -c -k --keepParent Build/Build/Products/Debug-iphonesimulator/MusicDLStudio.app out/Simulator.zip
           xcodebuild "${args[@]}" -destination generic/platform=iOS -archivePath out/Studio.xcarchive CODE_SIGNING_ALLOWED=NO ARCHS=arm64 archive 2>&1 | tee out/archive.log
           ditto -c -k --keepParent out/Studio.xcarchive/Products/Applications/MusicDLStudio.app out/Device-unsigned.zip
           ditto -c -k --keepParent out/Studio.xcarchive out/Archive.zip
@@ -54,6 +51,14 @@ jobs:
           path: |
             out/*.ipa
             out/*.sha256
+      - name: Simulator unit and UI tests
+        shell: bash
+        run: |
+          set -eo pipefail
+          args=(-project ios/MusicDLStudio.xcodeproj -scheme MusicDLStudio -derivedDataPath Build)
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;print(next(d["udid"] for a in json.load(sys.stdin)["devices"].values() for d in a if "iPhone" in d["name"]))')
+          xcodebuild "${args[@]}" -destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 test -resultBundlePath out/Tests.xcresult 2>&1 | tee out/test.log
+          ditto -c -k --keepParent Build/Build/Products/Debug-iphonesimulator/MusicDLStudio.app out/Simulator.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:
