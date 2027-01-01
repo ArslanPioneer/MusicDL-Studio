@@ -44,6 +44,22 @@ struct PlaylistSearch:View {
     @Binding var importing:Bool
     @State private var response:PythonCatalog.Response?
     @State private var error = ""
+    @ViewBuilder func actions(_ audio:AudioSource) -> some View {
+        if deck.songs.contains(audio.filename) {
+            Button("播放已下载歌曲") { deck.select(audio.filename,[audio.filename]) }
+        } else {
+            HStack {
+                Button("在线播放") { deck.listen(audio) }
+                Spacer()
+                if let job = transfers.jobs.last(where:{ $0.source == audio }), !job.finished {
+                    Text(job.status)
+                } else {
+                    Button("下载") { transfers.enqueue(audio.url.absoluteString,deck:deck) }
+                }
+            }.buttonStyle(.borderless)
+            Text(audio.url.host ?? "").font(.caption).foregroundStyle(.secondary)
+        }
+    }
     var body:some View {
         Section("我的授权歌单") {
             Button("导入 M3U / M3U8 歌单") { importing = true }
@@ -53,7 +69,10 @@ struct PlaylistSearch:View {
                 if !response.source.isEmpty, let url = URL(string:query) {
                     Link("在\(response.source)打开分享页",destination:url)
                 }
-                if response.results.isEmpty {
+                if response.source.isEmpty, let audio = AudioSource(query) {
+                    Text(audio.filename)
+                    actions(audio)
+                } else if response.results.isEmpty {
                     Text("暂无匹配。支持 UTF-8 歌单内已授权的 HTTPS 音频直链。平台曲库请在官网搜索。").font(.footnote)
                 }
                 ForEach(response.results,id:\.self) { row in
@@ -63,13 +82,7 @@ struct PlaylistSearch:View {
                             if !row[1].isEmpty {
                                 Link("前往\(row[1])",destination:url)
                             } else if let audio = AudioSource(row[2]) {
-                                if deck.songs.contains(audio.filename) {
-                                    Button("播放已下载歌曲") { deck.select(audio.filename,[audio.filename]) }
-                                } else if let job = transfers.jobs.last(where:{ $0.source == audio }), !job.finished {
-                                    Text(job.status)
-                                } else {
-                                    Button("下载 · \(url.host ?? "")") { transfers.enqueue(row[2],deck:deck) }
-                                }
+                                actions(audio)
                             } else { Text("此链接不是支持的音频直链").font(.caption) }
                         }
                     }

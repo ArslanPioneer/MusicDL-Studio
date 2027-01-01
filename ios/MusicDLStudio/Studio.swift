@@ -15,6 +15,7 @@ import UniformTypeIdentifiers
     @Published var lyrics = [Line]()
     @Published var error = ""
     @Published var update: Release?
+    @Published var stream:AudioSource?
     let player = AVPlayer()
     var observer: Any?
     var resume = false
@@ -23,8 +24,10 @@ import UniformTypeIdentifiers
     nonisolated static let formats = ["mp3","flac","aac","m4a","wav","aiff","caf"]
     func file(_ song:String) -> URL { Self.folder.appendingPathComponent(song) }
     func save() {
-        db.seconds = position
-        UserDefaults.standard.set(try? JSONEncoder().encode(db), forKey:"library")
+        if stream == nil { db.seconds = position }
+        var persisted = db
+        if stream != nil { persisted.current = ""; persisted.seconds = 0 }
+        UserDefaults.standard.set(try? JSONEncoder().encode(persisted), forKey:"library")
     }
     init() {
         let center = NotificationCenter.default
@@ -49,7 +52,7 @@ import UniformTypeIdentifiers
     }
     @objc func ended(_ n: Notification) {
         guard let item = n.object as? AVPlayerItem, item === player.currentItem else { return }
-        if db.mode == 1 { seek(0); play() } else { step(1) }
+        if db.mode == 1 { seek(0); play() } else if stream != nil { pause(); seek(0) } else { step(1) }
     }
     @objc func interrupted(_ n:Notification) {
         if n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue {
@@ -79,7 +82,7 @@ import UniformTypeIdentifiers
             now()
         }
         position = t
-        if abs(db.seconds-t) >= 5 { save() }
+        if stream == nil && abs(db.seconds-t) >= 5 { save() }
     }
     func now() {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
@@ -101,7 +104,7 @@ import UniformTypeIdentifiers
             try audio.setActive(true)
             player.play()
             playing = true
-            db.recent = [db.current] + db.recent.filter { $0 != db.current }.prefix(49)
+            if stream == nil { db.recent = [db.current] + db.recent.filter { $0 != db.current }.prefix(49) }
             save()
             now()
         } catch { self.error = error.localizedDescription }
@@ -111,18 +114,34 @@ import UniformTypeIdentifiers
     func stop() {
         pause()
         player.replaceCurrentItem(with:nil)
+        stream = nil
         db.current = ""
         position = 0
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         save()
     }
     func step(_ delta:Int) {
+        if stream != nil { seek(0); return }
         guard let i = queue.firstIndex(of:db.current) else { return }
         let next = db.mode == 2 ? queue.filter { $0 != db.current }.randomElement() : nil
         select(next ?? queue[(i+delta+queue.count)%queue.count], queue)
     }
+    func listen(_ audio:AudioSource) {
+        started = Date()
+        stream = audio
+        queue = []
+        db.current = audio.filename
+        position = 0
+        duration = 0
+        art = nil
+        lyrics = []
+        let item = AVPlayerItem(url:audio.url)
+        player.replaceCurrentItem(with:item)
+        play()
+    }
     func select(_ song:String, _ list:[String], restore:Bool = false) {
         started = Date()
+        stream = nil
         queue = list
         let url = file(song)
         db.current = song
@@ -137,7 +156,7 @@ import UniformTypeIdentifiers
             let lines = await Task.detached {
                 Line.parse((try? String(contentsOf:url.deletingPathExtension().appendingPathExtension("lrc"), encoding:.utf8)) ?? "")
             }.value
-            guard db.current == song else { return }
+            guard stream == nil, db.current == song else { return }
             lyrics = lines
             if let metadata = try? await asset.load(.commonMetadata),
                let cover = metadata.first(where:{ $0.commonKey == .commonKeyArtwork }),
@@ -171,6 +190,7 @@ import UniformTypeIdentifiers
             playlistRevision = UUID()
             songs = files
             queue = queue.filter(files.contains)
+            if stream != nil { return }
             if !files.contains(db.current) { stop() }
             else if player.currentItem == nil { select(db.current,files,restore:true) }
         } catch { self.error = error.localizedDescription }

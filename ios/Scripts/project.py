@@ -47,7 +47,7 @@ for n,(name,folder,sources,ext,kind) in enumerate([
     targets.append(obj(i,'PBXNativeTarget',name=name,productName=name,productType='com.apple.product-type.'+kind,productReference=product,buildConfigurationList=configs(i+30,settings),buildPhases=phases,dependencies=deps,buildRules=[]))
 prod=obj(3,'PBXGroup',children=products,name='Products',sourceTree='<group>')
 main=obj(2,'PBXGroup',children=groups+[prod],sourceTree='<group>')
-obj(1,'PBXProject',mainGroup=main,productRefGroup=prod,targets=targets,compatibilityVersion='Xcode 14.0',developmentRegion='en',knownRegions=['en','Base'],projectDirPath='',projectRoot='',buildConfigurationList=configs(10,dict(SWIFT_VERSION='5.0',SDKROOT='iphoneos',IPHONEOS_DEPLOYMENT_TARGET='17.0',TARGETED_DEVICE_FAMILY='1,2',CLANG_ENABLE_MODULES='YES')))
+obj(1,'PBXProject',mainGroup=main,productRefGroup=prod,targets=targets,compatibilityVersion='Xcode 14.0',developmentRegion='en',knownRegions=['en','Base'],projectDirPath='',projectRoot='',buildConfigurationList=configs(10,dict(ONLY_ACTIVE_ARCH='YES',SWIFT_VERSION='5.0',SDKROOT='iphoneos',IPHONEOS_DEPLOYMENT_TARGET='17.0',TARGETED_DEVICE_FAMILY='1,2',CLANG_ENABLE_MODULES='YES')))
 path=Path('MusicDLStudio.xcodeproj')
 (path/'project.pbxproj').write_bytes(plistlib.dumps(dict(archiveVersion='1',objectVersion='56',classes={},objects=objects,rootObject=uid(1))))
 Path('Resources/Info.plist').write_bytes(plistlib.dumps(dict(CFBundleDisplayName='MusicDL Studio',UIBackgroundModes=['audio'],UIFileSharingEnabled=True,LSSupportsOpeningDocumentsInPlace=True,UISupportedInterfaceOrientations=['UIInterfaceOrientation'+x for x in ['Portrait','PortraitUpsideDown','LandscapeLeft','LandscapeRight']])))

@@ -54,7 +54,7 @@ struct Root: View {
                             ForEach(d.db.history,id:\.self) { q in Button(q) { query = q } }
                             Button("清空历史") { d.db.history = []; d.save() }
                         }
-                    } else {
+                    } else if !query.lowercased().hasPrefix("https://") {
                         Section("本地歌曲") { rows(d.songs.filter { $0.localizedCaseInsensitiveContains(query) }) }
                         Section("五平台官网搜索 · 不支持应用内解析") {
                             ForEach(platforms.keys.sorted(),id:\.self) { key in
@@ -93,6 +93,10 @@ struct Root: View {
                         Text("浅色").tag(1)
                         Text("深色").tag(2)
                     }
+                    Section("内置组件 · 构建 61") {
+                        Text("CPython 3.13 · musicdl 2.14.2（SongInfo、hosts）")
+                        Link("© CharlesPikachu · PolyForm Noncommercial",destination:URL(string:"https://polyformproject.org/licenses/noncommercial/1.0.0/")!)
+                    }
                     Section("MusicDL Studio · 0.6.0") {
                         if let release = d.update {
                             Text(release.version.compare("0.6.0",options:.numeric) == .orderedDescending ? "新版 " + release.version : "当前已是最新版本")
@@ -111,7 +115,7 @@ struct Root: View {
                     Button(d.db.current) { expanded = true }.lineLimit(1)
                     Spacer()
                     playButton
-                    Button { d.step(1) } label: { Image(systemName:"forward.fill") }
+                    Button { if d.stream == nil { d.step(1) } else { d.stop() } } label: { Image(systemName:d.stream == nil ? "forward.fill" : "stop.fill") }
                 }.padding().background(.ultraThinMaterial,in:RoundedRectangle(cornerRadius:22)).padding(.horizontal)
                 .gesture(DragGesture().onEnded { if $0.translation.height < -30 { expanded = true } })
             }
@@ -130,7 +134,7 @@ struct Root: View {
         }
     }
     func remember() {
-        guard !query.isEmpty else { return }
+        guard !query.isEmpty, !query.contains("://") else { return }
         d.db.history = [query] + d.db.history.filter { $0 != query }.prefix(19)
         d.save()
     }
@@ -199,12 +203,16 @@ struct Root: View {
                 }.pickerStyle(.segmented)
                 if page == 0 { cover.frame(maxWidth:440) }
                 else if page == 1 { synced.frame(height:320) }
+                else if let stream = d.stream { Text(stream.filename).frame(height:320) }
                 else { List { rows(d.queue) }.frame(height:320) }
                 HStack {
                     Text(d.db.current).font(.headline)
                     Spacer()
                     Text(d.file(d.db.current).pathExtension.uppercased()).font(.caption)
-                    favorite(d.db.current)
+                    if let audio = d.stream {
+                        Button { transfers.enqueue(audio.url.absoluteString,deck:d) } label: { Image(systemName:"arrow.down.circle") }
+                            .disabled(d.songs.contains(audio.filename) || transfers.jobs.contains { !$0.finished && $0.source == audio })
+                    } else { favorite(d.db.current) }
                 }
                 Slider(value:Binding(get:{ drag ?? min(max(d.position,0),max(d.duration,1)) },set:{ drag = $0 }),in:0...max(1,d.duration)) { editing in
                     if !editing, let value = drag { d.seek(value); drag = nil }
@@ -216,7 +224,7 @@ struct Root: View {
                     Spacer()
                     playButton.font(.largeTitle)
                     Spacer()
-                    Button { d.step(1) } label: { Image(systemName:"forward.fill") }
+                    Button { if d.stream == nil { d.step(1) } else { d.stop() } } label: { Image(systemName:d.stream == nil ? "forward.fill" : "stop.fill") }
                     Spacer()
                     OutputPicker().frame(width:38,height:38)
                 }.font(.title2)
