@@ -1,0 +1,36 @@
+# MusicDL Studio iOS 0.6.0 开发版
+
+本次从空工作区独立建立 iOS 17+ 工程。未合并原应用或 Python 运行时。没有发布，也没有经 Xcode 验证。默认 Bundle ID 为 com.arslanpioneer.MusicDLStudio，构建号 60，签名前确认可用性。运行 python3 ios/Scripts/project.py 可重建工程，会覆盖项目配置。
+
+## 使用
+
+用 Xcode 16 或更新版本打开 ios/MusicDLStudio.xcodeproj，选择 MusicDLStudio 和 iPhone 模拟器，使用 Product → Test，再 Run。真机调试在 Signing & Capabilities 选择自己的 Team、唯一标识和自动签名，连接设备并开启开发者模式。无签名设备包不能直接安装。
+
+首页导入本人有权使用的音频及同名 UTF-8 .lrc，重名文件跳过。也可通过文件 App 放进应用 Documents。歌曲菜单提供分享导出、歌单操作和删除。文件名作为歌曲标识，删除音频不会删除歌词。歌词在选曲时加载。外部搜索链接取决于网站当前路由，未验证可用性。
+
+## 构建与签名
+
+在仓库启用 Actions，ios-dev-060 分支提交 iOS 变更将自动触发无签名构建。公开仓库的日志和产物可能被其他用户读取，从默认分支手动运行 iOS build，或运行 iOS private packaging。后者也接受 ios-v* 标签，调用同一测试和归档任务。下载 Studio-0.6.0 获取日志、测试结果、模拟器包、未签名设备包和归档。失败查看作业日志及已生成的附件。首次运行需联网。工程无第三方 Swift 依赖。pip 下载固定 wheel 并核对 SHA-256、元数据和静态导入清单。
+
+可选签名需 Apple Developer Program、已注册 App ID、Apple Distribution 证书和配套描述文件。为 ios-signing 环境设置审批和允许的受保护分支及标签。设置仓库变量 IOS_SIGN=true 和以下环境 Secrets。禁止提交到 Git。
+
+|名称|内容|
+|---|---|
+|IOS_P12|含私钥的 p12 的 Base64|
+|IOS_PASSWORD|p12 密码|
+|IOS_PROFILE|匹配标识及证书的 mobileprovision 的 Base64|
+|IOS_TEAM|Team ID|
+|IOS_EXPORT|Xcode 导出的 ExportOptions.plist 的 Base64，手动签名，provisioningProfiles 映射应用标识到描述文件名，destination 设 export|
+
+注册设备分发使用 release-testing 导出，通过 Apple Configurator 安装。TestFlight 需补齐应用图标、隐私及合规资料、App Store Connect 记录、唯一构建号和 app-store-connect 描述文件与导出配置。获得发布授权后再用 Transporter 上传，等待处理及必要的外测审核。工作流不会上传到 Apple 或创建 GitHub Release。
+
+更新检查约定使用 ArslanPioneer/MusicDL-Studio 的 ios-channel Release 附件 ios.json，字段 version 为无 v 的数字版本字符串，notes 为说明字符串。此清单尚未发布。应用只显示信息，升级由原分发渠道完成。不得把安装包链接当成自动安装接口。
+
+见 [兼容性及性能报告](REPORT.md)。
+
+## 授权文件下载
+
+下载页粘贴有权下载的 HTTPS 直链，每行一条，路径以 mp3、flac、m4a、aac、wav、caf 或 aiff 扩展名结尾。最多同时执行三个任务。服务器未返回长度时显示不定进度。下载完成后由 AVFoundation 验证音轨，再保存到 Documents。不会覆盖同名文件。任务仅在本次运行中维护，无后台续传。仅使用可信链接，避免粘贴长期凭据。此功能不解析音乐平台网页。
+
+跨平台检查可执行 `swiftc ios/MusicDLStudio/Shared.swift ios/Scripts/main.swift -o /tmp/musicdl-check && /tmp/musicdl-check`。上游源码可执行 `python3 ios/Scripts/audit.py 上游仓库根目录`，输出与 ios/core-imports.json 对照。
+为避免公开仓库暴露签名产物，签名作业仅在私有仓库启用。也可下载工程在本机 Xcode 签名。

@@ -1,0 +1,8 @@
+*.p12
+*.mobileprovision
+*.p8
+*.pem
+Build/
+xcuserdata/
+*.ipa
+*.xcarchive/

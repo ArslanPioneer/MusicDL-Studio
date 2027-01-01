@@ -1,0 +1,47 @@
+name: iOS private packaging
+on:
+  workflow_dispatch:
+  push:
+    tags: ['ios-v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: ./.github/workflows/ios-build.yml
+  sign:
+    needs: verify
+    if: vars.IOS_SIGN == 'true' && github.event.repository.private == true
+    runs-on: macos-15
+    environment: ios-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.IOS_P12 }}
+          p12-password: ${{ secrets.IOS_PASSWORD }}
+      - shell: bash
+        env:
+          PROFILE: ${{ secrets.IOS_PROFILE }}
+          TEAM: ${{ secrets.IOS_TEAM }}
+          OPTIONS: ${{ secrets.IOS_EXPORT }}
+        run: |
+          set -eo pipefail
+          echo "$PROFILE" | base64 -D > "$RUNNER_TEMP/profile.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          uuid=$(plutil -extract UUID raw "$RUNNER_TEMP/profile.plist")
+          dir="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$dir"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$dir/$uuid.mobileprovision"
+          echo "$OPTIONS" | base64 -D > "$RUNNER_TEMP/export.plist"
+          xcodebuild -project ios/MusicDLStudio.xcodeproj -scheme MusicDLStudio -destination generic/platform=iOS -archivePath Signed.xcarchive CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" DEVELOPMENT_TEAM="$TEAM" PROVISIONING_PROFILE="$uuid" archive
+          xcodebuild -exportArchive -archivePath Signed.xcarchive -exportPath Export -exportOptionsPlist "$RUNNER_TEMP/export.plist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Signed
+          path: Export/*.ipa
+          if-no-files-found: error
