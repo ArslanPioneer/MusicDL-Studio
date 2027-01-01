@@ -44,6 +44,16 @@ jobs:
           xcodebuild "${args[@]}" -destination generic/platform=iOS -archivePath out/Studio.xcarchive CODE_SIGNING_ALLOWED=NO ARCHS=arm64 archive 2>&1 | tee out/archive.log
           ditto -c -k --keepParent out/Studio.xcarchive/Products/Applications/MusicDLStudio.app out/Device-unsigned.zip
           ditto -c -k --keepParent out/Studio.xcarchive out/Archive.zip
+      - name: Package and validate unsigned device IPA
+        run: bash ios/Scripts/package-unsigned.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicDL-Studio-iOS-v0.6.0-unsigned
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            out/*.ipa
+            out/*.sha256
       - uses: actions/upload-artifact@v4
         if: always()
         with:

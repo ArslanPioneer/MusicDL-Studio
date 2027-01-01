@@ -34,3 +34,9 @@
 
 跨平台检查可执行 `swiftc ios/MusicDLStudio/Shared.swift ios/Scripts/main.swift -o /tmp/musicdl-check && /tmp/musicdl-check`。上游源码可执行 `python3 ios/Scripts/audit.py 上游仓库根目录`，输出与 ios/core-imports.json 对照。
 为避免公开仓库暴露签名产物，签名作业仅在私有仓库启用。也可下载工程在本机 Xcode 签名。
+
+## 未签名 IPA
+
+在 ios-dev-060 分支推送 iOS 改动后，打开成功的 iOS build 运行页面，下载 MusicDL-Studio-iOS-v0.6.0-unsigned 附件。解压外层 ZIP 一次即可得到 IPA 和 SHA-256 文件。Windows 可运行 `Get-FileHash .\MusicDL-Studio-iOS-v0.6.0-unsigned.ipa -Algorithm SHA256` 并与工作流中输出的摘要比较。
+
+IPA 来自真机归档，必须在本地用自己的 Apple 开发签名和有效描述文件签名后才可安装。个人免费签名通常需每 7 天刷新。使用第三方签名工具前请评估账号风险。不要将 Apple 账户密码上传至 GitHub 或交给他人。模拟器、设备 APP、XCArchive 和日志在 Studio-0.6.0 附件中。
