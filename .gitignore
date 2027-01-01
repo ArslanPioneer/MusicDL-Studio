@@ -6,3 +6,6 @@ Build/
 xcuserdata/
 *.ipa
 *.xcarchive/
+ios/Python.xcframework/
+ios/packages/
+__pycache__/

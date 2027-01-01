@@ -146,6 +146,7 @@ import UniformTypeIdentifiers
             }
         }
     }
+    @Published var playlistRevision = UUID()
     private var scan = UUID()
     func refresh(_ urls:[URL] = []) async {
         do {
@@ -154,7 +155,7 @@ import UniformTypeIdentifiers
                 for url in urls {
                     let scoped = url.startAccessingSecurityScopedResource()
                     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                    guard (Deck.formats + ["lrc"]).contains(url.pathExtension.lowercased()) else { continue }
+                    guard (Deck.formats + ["lrc","m3u","m3u8"]).contains(url.pathExtension.lowercased()) else { continue }
                     let dest = Deck.folder.appendingPathComponent(url.lastPathComponent)
                     if !fm.fileExists(atPath:dest.path) { try fm.copyItem(at:url,to:dest) }
                 }
@@ -167,6 +168,7 @@ import UniformTypeIdentifiers
                     .filter { Deck.formats.contains($0.pathExtension.lowercased()) }.map(\.lastPathComponent).sorted()
             }.value
             guard request == scan else { return }
+            playlistRevision = UUID()
             songs = files
             queue = queue.filter(files.contains)
             if !files.contains(db.current) { stop() }

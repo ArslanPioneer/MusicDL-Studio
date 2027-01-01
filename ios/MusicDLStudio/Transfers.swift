@@ -104,7 +104,7 @@ private final class SecureRedirect: NSObject, URLSessionTaskDelegate {
 
 struct TransfersView:View {
     @ObservedObject var deck:Deck
-    @StateObject private var model = Transfers()
+    @ObservedObject var model:Transfers
     @State private var input = ""
     var body:some View {
         NavigationStack {

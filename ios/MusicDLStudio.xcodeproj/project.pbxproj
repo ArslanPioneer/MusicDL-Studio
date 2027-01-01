@@ -45,6 +45,7 @@
 			<key>children</key>
 			<array>
 				<string>000000000000000000000065</string>
+				<string>000000000000000000000190</string>
 				<string>0000000000000000000000C9</string>
 				<string>00000000000000000000012D</string>
 				<string>000000000000000000000003</string>
@@ -134,6 +135,9 @@
 			<key>buildPhases</key>
 			<array>
 				<string>000000000000000000000066</string>
+				<string>000000000000000000000191</string>
+				<string>000000000000000000000193</string>
+				<string>000000000000000000000194</string>
 			</array>
 			<key>buildRules</key>
 			<array/>
@@ -158,6 +162,8 @@
 				<string>00000000000000000000006F</string>
 				<string>000000000000000000000070</string>
 				<string>000000000000000000000071</string>
+				<string>000000000000000000000072</string>
+				<string>000000000000000000000073</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -176,6 +182,8 @@
 				<string>000000000000000000000079</string>
 				<string>00000000000000000000007A</string>
 				<string>00000000000000000000007B</string>
+				<string>00000000000000000000007C</string>
+				<string>00000000000000000000007D</string>
 			</array>
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>
@@ -237,6 +245,28 @@
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
+		<key>000000000000000000000072</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>PythonCatalog.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>000000000000000000000073</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.c.c</string>
+			<key>path</key>
+			<string>Core.c</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
 		<key>000000000000000000000078</key>
 		<dict>
 			<key>fileRef</key>
@@ -265,6 +295,20 @@
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>
+		<key>00000000000000000000007C</key>
+		<dict>
+			<key>fileRef</key>
+			<string>000000000000000000000072</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>00000000000000000000007D</key>
+		<dict>
+			<key>fileRef</key>
+			<string>000000000000000000000073</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>000000000000000000000082</key>
 		<dict>
 			<key>buildSettings</key>
@@ -272,9 +316,11 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>60</string>
+				<string>61</string>
 				<key>ENABLE_TESTABILITY</key>
 				<string>YES</string>
+				<key>ENABLE_USER_SCRIPT_SANDBOXING</key>
+				<string>NO</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>YES</string>
 				<key>INFOPLIST_FILE</key>
@@ -283,12 +329,18 @@
 				<string>YES</string>
 				<key>INFOPLIST_KEY_UILaunchScreen_Generation</key>
 				<string>YES</string>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<string>$(inherited) @executable_path/Frameworks</string>
 				<key>MARKETING_VERSION</key>
 				<string>0.6.0</string>
+				<key>ONLY_ACTIVE_ARCH</key>
+				<string>YES</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.arslanpioneer.MusicDLStudio</string>
 				<key>PRODUCT_NAME</key>
 				<string>MusicDLStudio</string>
+				<key>SWIFT_OBJC_BRIDGING_HEADER</key>
+				<string>MusicDLStudio/Core.h</string>
 				<key>SWIFT_OPTIMIZATION_LEVEL</key>
 				<string>-Onone</string>
 			</dict>
@@ -304,7 +356,9 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>60</string>
+				<string>61</string>
+				<key>ENABLE_USER_SCRIPT_SANDBOXING</key>
+				<string>NO</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>YES</string>
 				<key>INFOPLIST_FILE</key>
@@ -313,12 +367,18 @@
 				<string>YES</string>
 				<key>INFOPLIST_KEY_UILaunchScreen_Generation</key>
 				<string>YES</string>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<string>$(inherited) @executable_path/Frameworks</string>
 				<key>MARKETING_VERSION</key>
 				<string>0.6.0</string>
+				<key>ONLY_ACTIVE_ARCH</key>
+				<string>YES</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.arslanpioneer.MusicDLStudio</string>
 				<key>PRODUCT_NAME</key>
 				<string>MusicDLStudio</string>
+				<key>SWIFT_OBJC_BRIDGING_HEADER</key>
+				<string>MusicDLStudio/Core.h</string>
 			</dict>
 			<key>isa</key>
 			<string>XCBuildConfiguration</string>
@@ -450,7 +510,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>60</string>
+				<string>61</string>
 				<key>ENABLE_TESTABILITY</key>
 				<string>YES</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
@@ -480,7 +540,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>60</string>
+				<string>61</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>YES</string>
 				<key>MARKETING_VERSION</key>
@@ -620,7 +680,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>60</string>
+				<string>61</string>
 				<key>ENABLE_TESTABILITY</key>
 				<string>YES</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
@@ -648,7 +708,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>60</string>
+				<string>61</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>YES</string>
 				<key>MARKETING_VERSION</key>
@@ -678,6 +738,94 @@
 			<string>Release</string>
 			<key>isa</key>
 			<string>XCConfigurationList</string>
+		</dict>
+		<key>000000000000000000000190</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>wrapper.xcframework</string>
+			<key>path</key>
+			<string>Python.xcframework</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>000000000000000000000191</key>
+		<dict>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>files</key>
+			<array>
+				<string>000000000000000000000192</string>
+			</array>
+			<key>isa</key>
+			<string>PBXFrameworksBuildPhase</string>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+		</dict>
+		<key>000000000000000000000192</key>
+		<dict>
+			<key>fileRef</key>
+			<string>000000000000000000000190</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>000000000000000000000193</key>
+		<dict>
+			<key>alwaysOutOfDate</key>
+			<string>1</string>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>files</key>
+			<array/>
+			<key>inputPaths</key>
+			<array/>
+			<key>isa</key>
+			<string>PBXShellScriptBuildPhase</string>
+			<key>name</key>
+			<string>Prepare Python libraries</string>
+			<key>outputPaths</key>
+			<array/>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+			<key>shellPath</key>
+			<string>/bin/bash</string>
+			<key>shellScript</key>
+			<string>bash "$PROJECT_DIR/Scripts/embed.sh"</string>
+		</dict>
+		<key>000000000000000000000194</key>
+		<dict>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>dstPath</key>
+			<string></string>
+			<key>dstSubfolderSpec</key>
+			<string>10</string>
+			<key>files</key>
+			<array>
+				<string>000000000000000000000195</string>
+			</array>
+			<key>isa</key>
+			<string>PBXCopyFilesBuildPhase</string>
+			<key>name</key>
+			<string>Embed Frameworks</string>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+		</dict>
+		<key>000000000000000000000195</key>
+		<dict>
+			<key>fileRef</key>
+			<string>000000000000000000000190</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>settings</key>
+			<dict>
+				<key>ATTRIBUTES</key>
+				<array>
+					<string>CodeSignOnCopy</string>
+					<string>RemoveHeadersOnCopy</string>
+				</array>
+			</dict>
 		</dict>
 	</dict>
 	<key>rootObject</key>

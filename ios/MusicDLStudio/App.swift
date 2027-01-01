@@ -22,6 +22,7 @@ struct Root: View {
     @ObservedObject var d:Deck
     @Environment(\.scenePhase) var phase
     @AppStorage("theme") var theme = 0
+    @StateObject private var transfers = Transfers()
     @State var importing = false
     @State var expanded = false
     @State var query = ""
@@ -47,6 +48,7 @@ struct Root: View {
             }.tabItem { Label("首页",systemImage:"house") }
             NavigationStack {
                 List {
+                    PlaylistSearch(query:query,deck:d,transfers:transfers,importing:$importing)
                     if query.isEmpty {
                         Section("历史") {
                             ForEach(d.db.history,id:\.self) { q in Button(q) { query = q } }
@@ -54,7 +56,7 @@ struct Root: View {
                         }
                     } else {
                         Section("本地歌曲") { rows(d.songs.filter { $0.localizedCaseInsensitiveContains(query) }) }
-                        Section("前往平台搜索 · 在官网播放和下载") {
+                        Section("五平台官网搜索 · 不支持应用内解析") {
                             ForEach(platforms.keys.sorted(),id:\.self) { key in
                                 if let encoded = query.addingPercentEncoding(withAllowedCharacters:.alphanumerics),
                                    let url = URL(string:(platforms[key] ?? "") + encoded) {
@@ -83,7 +85,7 @@ struct Root: View {
                     Section("我的音乐") { rows(d.songs) }
                 }.navigationTitle("音乐库").toolbar { Button("导入") { importing = true } }
             }.tabItem { Label("音乐库",systemImage:"music.note.list") }
-            TransfersView(deck:d).tabItem { Label("下载",systemImage:"arrow.down.circle") }
+            TransfersView(deck:d,model:transfers).tabItem { Label("下载",systemImage:"arrow.down.circle") }
             NavigationStack {
                 Form {
                     Picker("外观",selection:$theme) {

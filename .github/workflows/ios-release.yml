@@ -20,6 +20,8 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
+      - name: Prepare embedded CPython and pinned musicdl modules
+        run: bash ios/Scripts/python.sh
       - uses: apple-actions/import-codesign-certs@v3
         with:
           p12-file-base64: ${{ secrets.IOS_P12 }}
