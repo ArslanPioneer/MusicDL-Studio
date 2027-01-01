@@ -1,6 +1,6 @@
 # MusicDL Studio iOS 0.6.0 开发版
 
-本次从空工作区独立建立 iOS 17+ 工程。未合并原应用或 Python 运行时。没有发布，也没有经 Xcode 验证。默认 Bundle ID 为 com.arslanpioneer.MusicDLStudio，构建号 60，签名前确认可用性。运行 python3 ios/Scripts/project.py 可重建工程，会覆盖项目配置。
+本次从空工作区独立建立 iOS 17+ 工程。未合并原应用或 Python 运行时。Xcode 26.3 已通过模拟器测试与 arm64 无签名归档，尚未正式发布。默认 Bundle ID 为 com.arslanpioneer.MusicDLStudio，构建号 60，签名前确认可用性。运行 python3 ios/Scripts/project.py 可重建工程，会覆盖项目配置。
 
 ## 使用
 

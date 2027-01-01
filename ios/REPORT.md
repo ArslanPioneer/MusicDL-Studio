@@ -2,7 +2,7 @@
 
 公开发布仓库 main 根目录仅 README.md。没有 musicdl-app/core、web、android、windows、tools 及锁文件。下表基线来自需求，Windows 0.5.2、Android 手机 0.5.1、车机与 TV 0.5.2 均未独立核实。需要以上目录才能核对性能改动和功能等价性。
 
-|Windows / Android 需求基线|iOS 源码状态，待编译验证|
+|Windows / Android 需求基线|iOS 实现情况|
 |---|---|
 |五平台、聚合、单平台、完整和快速搜索|本地文件名检索和历史，五个平台外链。缺少授权 API 和应用内在线搜索|
 |封面、歌曲信息、音质|嵌入封面、文件名和扩展名。未实现码率、音质选择|
@@ -32,10 +32,18 @@
 
 ## 性能
 
-无 macOS Runner 或设备测试结果。冷启动 <2 s、首批搜索 <1.5 s、缓存 <100 ms、在线起播 <2 s、本地起播 <300 ms 均无实测值。UI 测试包含 XCTApplicationLaunchMetric。播放器日志采样间隔 250 ms，首次时间推进仅供排查，不能用于首帧验收。在线解析未实现。直链下载记录从调度到验证入库的时长。验收时应在指定真机 Release 配置按冷暖状态分别测量至少 20 次，记录设备、系统、网络、样本量、中位数和 P95。首帧需独立音频输出测量。
+缺少真机数据。真机冷启动 <2 s、首批搜索 <1.5 s、缓存 <100 ms、在线起播 <2 s、本地起播 <300 ms 均无实测值。UI 测试包含 XCTApplicationLaunchMetric。播放器日志采样间隔 250 ms，首次时间推进仅供排查，不能用于首帧验收。在线解析未实现。直链下载记录从调度到验证入库的时长。验收时应在指定真机 Release 配置按冷暖状态分别测量至少 20 次，记录设备、系统、网络、样本量、中位数和 P95。首帧需独立音频输出测量。
 
 ## 第二轮验证
 
 已核对 CharlesPikachu/musicdl 提交 dca2f0967e46a8faf8d279737535471102d74ca3 与 PyPI 2.14.2 wheel。两者选定的 10 个文件顶层导入清单一致，见 ios/core-imports.json。sources/__init__.py 同时导入多个平台，单独导入五个平台仍会触发包初始化。网易云直接引用 cryptography，酷我直接引用 bs4，共用 base 引用 fake_useragent。此项检查不涵盖动态导入、条件分支或原生库运行。上游 PolyForm Noncommercial 1.0.0 许可需在集成及分发前核对。
 
-Debian x86_64 Swift 6.0.3 编译运行 Shared.swift 和 Scripts/main.swift，12 项断言通过。应用 Swift 源码通过 swiftc -parse，未执行 Apple SDK 类型检查、真机网络下载或性能测量。工作流 YAML 解析及 bash -n 通过。GitHub API 返回 401，尚无 Actions 运行记录。
+Debian x86_64 Swift 6.0.3 编译运行 Shared.swift 和 Scripts/main.swift，12 项断言通过。应用 Swift 源码通过 swiftc -parse。工作流 YAML 解析及 bash -n 通过。现已恢复 GitHub 权限。
+
+## macOS 云端验证
+
+[GitHub Actions 53146230854](https://github.com/ArslanPioneer/MusicDL-Studio/actions/runs/53146230854) 在 macos-15、Xcode 26.3、iPhone 16 Pro 模拟器 iOS 18.5 运行提交 42f26a8。首轮工程解析错误已通过字符串序列化修复。歌词单元测试、首页导入按钮测试和启动测量共 3 项，失败 0 项。未覆盖真实网络下载、真机音频、耳机和中断。
+
+XCTApplicationLaunchMetric 的 5 次模拟器 Debug 启动耗时为 3.265、2.733、2.837、3.230、2.290 秒，平均 2.871 秒，中位数 2.837 秒。全部超过 2 秒目标。模拟器受宿主负载影响，不能据此判断真机冷启动是否达标。
+
+[下载构建附件](https://github.com/ArslanPioneer/MusicDL-Studio/actions/runs/53146230854/artifacts/18404278268)（需登录，受 GitHub 保留期限限制）。Actions 记录显示模拟器测试及 arm64 无签名归档成功，附件 8,538,449 字节，服务端 SHA-256 为 d2c5037cd48cdedd126e5536b25db0d43d0af93fb761ebce33493c8a2c216997。云环境下载重定向返回 403，未做本地解压验证。无签名包不能直接安装到 iPhone。
